@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+groq
+PyMuPDF
+sentence-transformers
+Pillow
+numpy
+python-dotenv
