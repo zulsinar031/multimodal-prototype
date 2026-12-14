@@ -8,7 +8,12 @@ Ask questions about a pile of PDFs, text files and images, and get answers groun
   It should show: the sidebar with 2-3 documents (include one image), a formatted answer
   (bold/list), and the source pills under it (like "report.pdf · p.3").
 -->
-![PRISM answering a question from an uploaded PDF](docs/hero.png)
+
+
+<img width="1920" height="985" alt="prism-1" src="https://github.com/user-attachments/assets/4049f352-f1c1-4542-ac11-258275e0d3c3" />
+
+<img width="1920" height="988" alt="prism-2" src="https://github.com/user-attachments/assets/8ce4f166-443b-4db8-8d15-9eedc4e2d7e3" />
+
 
 ## Features
 
@@ -25,7 +30,10 @@ Ask questions about a pile of PDFs, text files and images, and get answers groun
   The Summary tab with 2-3 documents, at least two of them already summarized
   (click "Summarize all" first). Shows the on-demand summary feature.
 -->
-![The Summary tab with generated summaries](docs/summary.png)
+
+<img width="1920" height="986" alt="prism-3" src="https://github.com/user-attachments/assets/76d5f9b8-dcfc-4486-ba89-668e9c0d2575" />
+
+
 
 ## How it works
 
