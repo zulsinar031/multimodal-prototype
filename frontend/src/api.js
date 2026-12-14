@@ -6,7 +6,7 @@ export const uploadFile = (file) => {
   return axios.post('/ingest', form)
 }
 
-export const queryRag = (query, top_k = 3) =>
+export const queryRag = (query, top_k = 6) =>
   axios.post('/query', { query, top_k })
 
 export const listDocs = () =>
@@ -14,3 +14,9 @@ export const listDocs = () =>
 
 export const clearDocs = () =>
   axios.delete('/documents')
+
+export const deleteDoc = (name) =>
+  axios.delete('/documents', { params: { name } })
+
+export const summarizeDoc = (name) =>
+  axios.post('/documents/summarize', { name })

@@ -1,19 +1,29 @@
 import { useState, useRef, useEffect } from 'react'
+import { Plus, ArrowUp, Upload } from 'lucide-react'
 import { queryRag } from '../api'
+import Markdown from './Markdown'
+import { ACCEPTED } from '../useUpload'
 
-export default function ChatBox() {
+const SUGGESTIONS = [
+  'Summarize my documents',
+  'What is in the image?',
+  'List the key points',
+]
+
+export default function ChatBox({ upload, uploading }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const bottomRef = useRef(null)
+  const fileRef = useRef(null)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  const send = async () => {
-    if (!input.trim() || loading) return
-    const query = input.trim()
+  const send = async (text) => {
+    const query = (text ?? input).trim()
+    if (!query || loading) return
     setInput('')
     setMessages(prev => [...prev, { role: 'user', text: query }])
     setLoading(true)
@@ -22,13 +32,13 @@ export default function ChatBox() {
       setMessages(prev => [...prev, {
         role: 'assistant',
         text: res.data.answer,
-        sources: res.data.sources
+        sources: res.data.sources,
       }])
     } catch (e) {
       setMessages(prev => [...prev, {
         role: 'assistant',
         text: e.response?.data?.detail || 'Something went wrong.',
-        sources: []
+        sources: [],
       }])
     } finally {
       setLoading(false)
@@ -42,78 +52,129 @@ export default function ChatBox() {
     }
   }
 
-  return (
-    <div className="flex flex-col h-full">
+  const empty = messages.length === 0
 
-      {/* messages */}
-      <div className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-4">
-        {messages.length === 0 && (
-          <div className="flex-1 flex flex-col items-center justify-center text-center">
-            <p className="text-4xl mb-4">🔍</p>
-            <p className="text-zinc-400 text-sm">Upload documents on the left, then ask anything.</p>
-          </div>
-        )}
-
-        {messages.map((msg, i) => (
-          <div key={i} className={`flex flex-col gap-1 max-w-[80%] ${msg.role === 'user' ? 'self-end items-end' : 'self-start items-start'}`}>
-            <div className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap
-              ${msg.role === 'user'
-                ? 'bg-violet-600 text-white rounded-br-sm'
-                : 'bg-zinc-800 text-zinc-100 border border-zinc-700 rounded-bl-sm'
-              }`}>
-              {msg.text}
-            </div>
-
-            {/* sources */}
-            {msg.sources?.length > 0 && (
-              <div className="flex flex-wrap gap-1 px-1">
-                {msg.sources.map((s, j) => (
-                  <span
-                    key={j}
-                    className="text-xs bg-zinc-800 border border-zinc-700 text-zinc-400 rounded-full px-2 py-0.5"
-                  >
-                    {s}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-
-        {/* typing indicator */}
-        {loading && (
-          <div className="self-start bg-zinc-800 border border-zinc-700 rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1.5 items-center">
-            <span className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce [animation-delay:0ms]" />
-            <span className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce [animation-delay:150ms]" />
-            <span className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce [animation-delay:300ms]" />
-          </div>
-        )}
-
-        <div ref={bottomRef} />
-      </div>
-
-      {/* input */}
-      <div className="px-6 py-4 border-t border-zinc-800">
-        <div className="flex gap-3 items-end bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 focus-within:border-violet-500 transition-colors">
-          <textarea
-            rows={1}
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Ask something about your documents..."
-            className="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-600 resize-none outline-none max-h-32"
-          />
+  const composer = (
+    <div className="w-full max-w-3xl">
+      <div className="bg-panel border border-line rounded-3xl px-5 pt-4 pb-3 focus-within:border-zinc-600 transition-colors">
+        <textarea
+          rows={empty ? 2 : 1}
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder="Ask anything about your documents…"
+          className="w-full bg-transparent text-[15px] text-zinc-100 placeholder-zinc-500 resize-none outline-none max-h-40"
+        />
+        <div className="flex items-center justify-between mt-2">
           <button
-            onClick={send}
-            disabled={!input.trim() || loading}
-            className="text-violet-400 hover:text-violet-300 disabled:text-zinc-700 transition-colors text-lg leading-none pb-0.5"
+            onClick={() => fileRef.current.click()}
+            title="Upload a file"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:bg-zinc-700/60 hover:text-zinc-200 transition-colors"
           >
-            ↑
+            {uploading
+              ? <span className="w-4 h-4 border-2 border-zinc-400 border-t-transparent rounded-full animate-spin" />
+              : <Plus size={20} strokeWidth={1.75} />}
           </button>
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            className="hidden"
+            accept={ACCEPTED.join(',')}
+            onChange={(e) => {
+              if (e.target.files.length) upload(Array.from(e.target.files))
+              e.target.value = ''
+            }}
+          />
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-zinc-500">Groq · CLIP</span>
+            <button
+              onClick={() => send()}
+              disabled={!input.trim() || loading}
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-zinc-200 text-zinc-900 hover:bg-white disabled:bg-zinc-700 disabled:text-zinc-500 transition-colors"
+            >
+              <ArrowUp size={18} strokeWidth={2} />
+            </button>
+          </div>
         </div>
-        <p className="text-xs text-zinc-700 mt-2 text-center">Enter to send · Shift+Enter for new line</p>
+      </div>
+    </div>
+  )
+
+  if (empty) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center px-6 pb-16 gap-8">
+        <h1 className="font-display text-[clamp(1.75rem,5vw,3.5rem)] tracking-[0.12em] text-zinc-100 text-center select-none">
+          PRISM
+        </h1>
+        {composer}
+        <div className="flex flex-wrap justify-center gap-3 max-w-3xl">
+          <button
+            onClick={() => fileRef.current?.click()}
+            className="flex items-center gap-2 border border-line rounded-full px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800/70 transition-colors"
+          >
+            <Upload size={16} strokeWidth={1.75} />
+            Upload file
+          </button>
+          {SUGGESTIONS.map(s => (
+            <button
+              key={s}
+              onClick={() => send(s)}
+              className="border border-line rounded-full px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800/70 transition-colors"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="h-full flex flex-col">
+      <div className="flex-1 overflow-y-auto px-6 py-8">
+        <div className="max-w-3xl mx-auto flex flex-col gap-6">
+          {messages.map((msg, i) => (
+            <div
+              key={i}
+              className={`flex flex-col gap-2 ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
+            >
+              {msg.role === 'user' ? (
+                <div className="text-[15px] leading-relaxed whitespace-pre-wrap bg-panel border border-line text-zinc-100 rounded-3xl px-5 py-3 max-w-[80%]">
+                  {msg.text}
+                </div>
+              ) : (
+                <div className="text-[15px] leading-relaxed text-zinc-200 max-w-full">
+                  <Markdown>{msg.text}</Markdown>
+                </div>
+              )}
+              {msg.sources?.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {msg.sources.map((s, j) => (
+                    <span
+                      key={j}
+                      className="text-xs border border-line text-zinc-400 rounded-full px-2.5 py-0.5"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+
+          {loading && (
+            <div className="flex gap-1.5 items-center py-2">
+              <span className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce [animation-delay:0ms]" />
+              <span className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce [animation-delay:150ms]" />
+              <span className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce [animation-delay:300ms]" />
+            </div>
+          )}
+          <div ref={bottomRef} />
+        </div>
       </div>
 
+      <div className="px-6 pb-6 flex justify-center">{composer}</div>
     </div>
   )
 }

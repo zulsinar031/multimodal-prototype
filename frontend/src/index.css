@@ -1,1 +1,31 @@
+@import "@fontsource-variable/plus-jakarta-sans";
 @import "tailwindcss";
+
+/* Anurati: download it and drop the file at frontend/public/fonts/Anurati-Regular.otf
+   (a .woff2 at public/fonts/Anurati-Regular.woff2 also works). Until then the
+   title falls back to a wide sans-serif. */
+@font-face {
+  font-family: "Anurati";
+  src: url("/fonts/Anurati-Regular.woff2") format("woff2"),
+       url("/fonts/Anurati-Regular.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, "Segoe UI", sans-serif;
+  --font-display: "Anurati", "Segoe UI", system-ui, sans-serif;
+  --color-surface: #121212;
+  --color-sidebar: #171717;
+  --color-panel: #1e1e1e;
+  --color-line: #2a2a2a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #121212;
+}

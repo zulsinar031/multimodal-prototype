@@ -179,3 +179,12 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# App data
+data/
+uploads/
+temp/
+node_modules/
+frontend/dist/
+frontend/public/fonts/[Aa]nurati*
+
+frontend/public/fonts/[Aa]nurati*

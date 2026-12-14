@@ -17,7 +17,7 @@ RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTr
 
 COPY . .
 
-RUN mkdir -p uploads temp
+RUN mkdir -p uploads temp data
 
 EXPOSE 8000
 

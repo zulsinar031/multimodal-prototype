@@ -4,6 +4,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./uploads:/app/uploads   # persist uploaded images
+      - ./uploads:/app/uploads   # uploaded and extracted images
+      - ./data:/app/data         # saved index (survives restarts)
     env_file:
       - .env
