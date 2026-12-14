@@ -12,7 +12,7 @@ Ask questions about a pile of PDFs, text files and images, and get answers groun
 
 <img width="1920" height="985" alt="prism-1" src="https://github.com/user-attachments/assets/4049f352-f1c1-4542-ac11-258275e0d3c3" />
 
-<img width="1920" height="988" alt="prism-2" src="https://github.com/user-attachments/assets/8ce4f166-443b-4db8-8d15-9eedc4e2d7e3" />
+
 
 
 ## Features
@@ -30,6 +30,10 @@ Ask questions about a pile of PDFs, text files and images, and get answers groun
   The Summary tab with 2-3 documents, at least two of them already summarized
   (click "Summarize all" first). Shows the on-demand summary feature.
 -->
+
+<img width="1920" height="988" alt="prism-2" src="https://github.com/user-attachments/assets/8ce4f166-443b-4db8-8d15-9eedc4e2d7e3" />
+
+
 
 <img width="1920" height="986" alt="prism-3" src="https://github.com/user-attachments/assets/76d5f9b8-dcfc-4486-ba89-668e9c0d2575" />
 
